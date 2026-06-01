@@ -1,22 +1,50 @@
-import logo from './logo.svg';
-import './App.css';
+import "./App.css";
+import { useState } from "react";
 
 function App() {
+  // // const [estado, fnAtualizaEstado] = useState('')
+  // const [nome, setNome] = useState('Kaladin')
+  // function alterarNome() {
+  //   setNome("Kaladin Filho da Tempestade");
+  //   console.log(nome);
+  // }
+  const [endereco, setEndereco] = useState({});
+
+  function manipularEndereco(evento) {
+    const cep = evento.target.value;
+
+    setEndereco({
+      cep,
+    });
+    if (endereco.cep && cep.length === 8) {
+      // obter o CEP
+      fetch(`https://viacep.com.br/ws/${cep}/json/`)
+        .then((resposta) => resposta.json())
+        .then((dados) => {
+          setEndereco((enderecoAntigo) => {
+            return {
+              ...enderecoAntigo,
+              bairro: dados.bairro,
+              cidade: dados.localidade,
+              estado: dados.uf,
+            };
+          });
+        });
+    }
+  }
+
   return (
     <div className="App">
       <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
+        {/* <h1>{nome}</h1>
+        <button onClick={alterarNome}>Mudar para nome completo</button> */}
+        <input placeholder="Digite o CEP" onChange={manipularEndereco}></input>
+        <ul>
+          <li>CEP: {endereco.cep}</li>
+          <li>Bairro: {endereco.bairro}</li>
+          <li>Cidade: {endereco.cidade}</li>
+          <li>Estado: {endereco.estado}</li>
+        </ul>
       </header>
     </div>
   );
